@@ -1,0 +1,11 @@
+<div class="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+  <%= form_with model: [@room, @message], class: "flex gap-3 items-end" do |f| %>
+    <div class="flex-1">
+      <%= f.rich_text_area :body,
+            class: "block w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+    </div>
+    <%= f.submit "Save", class: "px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700" %>
+    <%= link_to "Cancel", room_message_path(@room, @message),
+          class: "px-4 py-2 text-sm text-gray-600 hover:text-gray-900" %>
+  <% end %>
+</div>

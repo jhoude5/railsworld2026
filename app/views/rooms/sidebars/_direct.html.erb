@@ -1,0 +1,10 @@
+<% membership = current_user.memberships.find_by(room: room) %>
+<% other_users = room.users.where.not(id: current_user.id) %>
+<%= link_to room_path(room),
+      id: dom_id(room, :list),
+      class: "flex items-center justify-between px-3 py-2 rounded-lg text-sm #{room == @room ? "bg-indigo-700 text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"}" do %>
+  <span class="truncate"><%= other_users.map { |u| u.profile&.name || u.email }.join(", ") %></span>
+  <% if membership&.unread? %>
+    <span class="ml-2 w-2 h-2 bg-indigo-400 rounded-full shrink-0"></span>
+  <% end %>
+<% end %>

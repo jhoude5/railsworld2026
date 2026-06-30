@@ -1,0 +1,16 @@
+<div class="text-sm text-gray-800 prose prose-sm max-w-none">
+  <% if message.content_type.attachment? %>
+    <% if message.attachment.image? %>
+      <%= image_tag message.attachment.representation(:thumb), class: "max-w-xs rounded-lg mt-1" %>
+    <% elsif message.attachment.video? %>
+      <video controls class="max-w-xs rounded-lg mt-1">
+        <source src="<%= rails_blob_url(message.attachment) %>">
+      </video>
+    <% else %>
+      <%= link_to message.attachment.filename.to_s, rails_blob_url(message.attachment),
+            class: "text-indigo-600 hover:underline flex items-center gap-1" %>
+    <% end %>
+  <% else %>
+    <%= message.body %>
+  <% end %>
+</div>

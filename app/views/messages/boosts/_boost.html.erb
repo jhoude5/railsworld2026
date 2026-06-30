@@ -1,0 +1,11 @@
+<span id="<%= dom_id(boost) %>"
+      class="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 rounded-full text-sm border border-gray-200 hover:border-indigo-300">
+  <%= boost.content %>
+  <% if boost.booster == current_user %>
+    <%= button_to message_boost_path(boost.message, boost), method: :delete,
+          class: "text-gray-400 hover:text-red-500 text-xs leading-none",
+          form: { class: "inline" } do %>
+      ×
+    <% end %>
+  <% end %>
+</span>

@@ -43,4 +43,23 @@ Rails.application.routes.draw do
     get :ios, on: :collection
     get :android, on: :collection
   end
+
+  # Chat rooms & messages
+  resources :rooms, only: %i[index show destroy] do
+    resources :messages, only: %i[index create show edit update destroy]
+    scope module: "rooms" do
+      resource :involvement, only: %i[show update]
+    end
+    get "@:message_id", to: "rooms#show", on: :member
+  end
+
+  namespace :rooms do
+    resources :opens,   only: %i[new create edit update]
+    resources :closeds, only: %i[new create edit update]
+    resources :directs, only: %i[new create]
+  end
+
+  resources :messages, only: [] do
+    resources :boosts, only: %i[create destroy], module: :messages
+  end
 end

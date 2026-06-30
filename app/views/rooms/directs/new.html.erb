@@ -1,0 +1,20 @@
+<div class="max-w-lg mx-auto mt-8 p-6 bg-white rounded-lg shadow">
+  <h1 class="text-xl font-semibold mb-6">New Direct Message</h1>
+  <%= form_with url: rooms_directs_path, class: "space-y-4" do |f| %>
+    <div>
+      <p class="block text-sm font-medium text-gray-700 mb-2">Select people</p>
+      <div class="space-y-2 max-h-64 overflow-y-auto border border-gray-200 rounded-lg p-3">
+        <% @users.each do |user| %>
+          <label class="flex items-center gap-2 text-sm cursor-pointer">
+            <%= check_box_tag "user_ids[]", user.id, false, class: "rounded border-gray-300" %>
+            <span><%= user.profile&.name || user.email %></span>
+          </label>
+        <% end %>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <%= f.submit "Start Conversation", class: "px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700" %>
+      <%= link_to "Cancel", root_path, class: "px-4 py-2 text-sm text-gray-600 hover:text-gray-900" %>
+    </div>
+  <% end %>
+</div>

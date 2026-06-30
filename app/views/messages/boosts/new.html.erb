@@ -1,0 +1,11 @@
+<div class="p-4 bg-white border rounded-lg shadow-sm max-w-xs">
+  <h3 class="text-sm font-semibold mb-3 text-gray-700">Add a reaction</h3>
+  <div class="flex flex-wrap gap-2">
+    <% %w[👍 ❤️ 😂 🎉 🚀 👀 ✅ 🔥].each do |emoji| %>
+      <%= button_to message_boosts_path(@message), params: {boost: {content: emoji}},
+            class: "text-xl p-2 rounded hover:bg-gray-100 border border-transparent hover:border-gray-200" do %>
+        <%= emoji %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

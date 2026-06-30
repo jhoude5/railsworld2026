@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-ruby "3.3.3"
+ruby "3.3.0"
 
 gem "rails", "~> 8.0"
 
@@ -20,6 +20,10 @@ gem "tailwindcss-rails", "~> 2.6"
 # Hotwire
 gem "stimulus-rails"
 gem "turbo-rails"
+
+# Real-time chat
+gem "redis", "~> 5.4"
+gem "kredis"
 
 # Deployment
 gem "kamal", require: false

@@ -9,6 +9,7 @@ pin "@stimulus-components/dropdown", to: "@stimulus-components--dropdown.js" # @
 pin "stimulus-use" # @0.52.2
 pin_all_from "app/javascript/custom", under: "custom"
 pin_all_from "app/javascript/utils", under: "utils"
+pin_all_from "app/javascript/models", under: "models"
 pin "trix"
 pin "@rails/actiontext", to: "actiontext.esm.js"
 pin "@stimulus-components/password-visibility", to: "@stimulus-components--password-visibility.js" # @3.0.0

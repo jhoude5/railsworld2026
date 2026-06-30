@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2024_08_29_165208) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_30_000006) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -49,6 +49,16 @@ ActiveRecord::Schema[8.0].define(version: 2024_08_29_165208) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "boosts", force: :cascade do |t|
+    t.integer "message_id", null: false
+    t.integer "booster_id", null: false
+    t.string "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booster_id"], name: "index_boosts_on_booster_id"
+    t.index ["message_id"], name: "index_boosts_on_message_id"
+  end
+
   create_table "conferences", force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
@@ -62,6 +72,31 @@ ActiveRecord::Schema[8.0].define(version: 2024_08_29_165208) do
     t.datetime "updated_at", null: false
     t.index ["conference_id"], name: "index_locations_on_conference_id"
     t.index ["name", "conference_id"], name: "index_locations_on_name_and_conference_id", unique: true
+  end
+
+  create_table "memberships", force: :cascade do |t|
+    t.integer "room_id", null: false
+    t.integer "user_id", null: false
+    t.string "involvement", default: "mentions", null: false
+    t.datetime "connected_at"
+    t.integer "connections", default: 0, null: false
+    t.datetime "unread_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_id", "user_id"], name: "index_memberships_on_room_id_and_user_id", unique: true
+    t.index ["room_id"], name: "index_memberships_on_room_id"
+    t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.integer "room_id", null: false
+    t.integer "creator_id", null: false
+    t.string "client_message_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_message_id"], name: "index_messages_on_client_message_id", unique: true
+    t.index ["creator_id"], name: "index_messages_on_creator_id"
+    t.index ["room_id"], name: "index_messages_on_room_id"
   end
 
   create_table "noticed_events", force: :cascade do |t|
@@ -105,6 +140,15 @@ ActiveRecord::Schema[8.0].define(version: 2024_08_29_165208) do
     t.datetime "updated_at", null: false
     t.index ["profileable_type", "profileable_id"], name: "index_profiles_on_profileable"
     t.index ["uuid"], name: "index_profiles_on_uuid", unique: true
+  end
+
+  create_table "rooms", force: :cascade do |t|
+    t.string "type", null: false
+    t.string "name"
+    t.integer "creator_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["creator_id"], name: "index_rooms_on_creator_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -185,12 +229,31 @@ ActiveRecord::Schema[8.0].define(version: 2024_08_29_165208) do
     t.integer "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "user_agent"
     t.index ["user_id"], name: "index_web_push_subscriptions_on_user_id"
+  end
+
+  create_table "webhooks", force: :cascade do |t|
+    t.integer "creator_id"
+    t.string "name", null: false
+    t.string "url", null: false
+    t.string "token", null: false
+    t.boolean "enabled", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["creator_id"], name: "index_webhooks_on_creator_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "boosts", "messages"
+  add_foreign_key "boosts", "users", column: "booster_id"
   add_foreign_key "locations", "conferences"
+  add_foreign_key "memberships", "rooms"
+  add_foreign_key "memberships", "users"
+  add_foreign_key "messages", "rooms"
+  add_foreign_key "messages", "users", column: "creator_id"
+  add_foreign_key "rooms", "users", column: "creator_id"
   add_foreign_key "sessions", "conferences"
   add_foreign_key "sessions", "locations"
   add_foreign_key "sessions_speakers", "sessions"
@@ -200,4 +263,9 @@ ActiveRecord::Schema[8.0].define(version: 2024_08_29_165208) do
   add_foreign_key "sessions_users", "sessions"
   add_foreign_key "sessions_users", "users"
   add_foreign_key "web_push_subscriptions", "users"
+  add_foreign_key "webhooks", "users", column: "creator_id"
+
+  # Virtual tables defined in this database.
+  # Note that virtual tables may not work with other database engines. Be careful if changing database.
+  create_virtual_table "message_search_index", "fts5", ["body", "content='action_text_rich_texts'", "content_rowid='id'", "tokenize='porter ascii'"]
 end

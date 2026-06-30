@@ -1,0 +1,9 @@
+<% membership ||= current_user.memberships.find_by(room: room) %>
+<%= link_to room_path(room),
+      id: dom_id(room, :list),
+      class: "flex items-center justify-between px-3 py-2 rounded-lg text-sm #{room == @room ? "bg-indigo-700 text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"}" do %>
+  <span class="truncate"><%= room.name %></span>
+  <% if membership&.unread? %>
+    <span class="ml-2 w-2 h-2 bg-indigo-400 rounded-full shrink-0"></span>
+  <% end %>
+<% end %>

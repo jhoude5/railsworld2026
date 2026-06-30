@@ -14,6 +14,8 @@
 #  index_users_on_email  (email) UNIQUE
 #
 class User < ApplicationRecord
+  include Mentionable
+
   PASSWORD_RESET_EXPIRATION = 60.minutes
 
   has_secure_password
@@ -29,6 +31,12 @@ class User < ApplicationRecord
   has_many :notifications, as: :recipient, dependent: :destroy, class_name: "Noticed::Notification"
   has_many :web_push_subscriptions, dependent: :destroy
 
+  # Chat associations
+  has_many :memberships, dependent: :destroy
+  has_many :chat_rooms, through: :memberships, source: :room
+  has_many :chat_messages, class_name: "Message", foreign_key: :creator_id, dependent: :destroy
+  has_many :boosts, foreign_key: :booster_id, dependent: :destroy
+
   validates :email, presence: true, uniqueness: true, format: {with: URI::MailTo::EMAIL_REGEXP}
   validates :password_digest, presence: true
   validates :password, length: {minimum: 8}, if: -> { new_record? || password.present? }
@@ -40,6 +48,12 @@ class User < ApplicationRecord
 
   generates_token_for :password_reset, expires_in: PASSWORD_RESET_EXPIRATION do
     password_salt&.last(10)
+  end
+
+  scope :active, -> { all }
+
+  def reset_remote_connections(reconnect: false)
+    ActionCable.server.remote_connections.where(current_user: self).disconnect(reconnect: reconnect)
   end
 
   def self.ransackable_attributes(_auth_object = nil)

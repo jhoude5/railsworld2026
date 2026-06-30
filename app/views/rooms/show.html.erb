@@ -1,0 +1,101 @@
+<div class="flex h-screen overflow-hidden">
+  <%# Sidebar: room list %>
+  <aside class="w-64 bg-gray-900 text-white flex flex-col shrink-0 overflow-y-auto">
+    <div class="p-4 border-b border-gray-700">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-400">Rooms</h2>
+    </div>
+
+    <nav class="flex-1 p-2 space-y-1" id="shared_rooms">
+      <% current_user.memberships.without_direct_rooms.with_ordered_room.each do |membership| %>
+        <%= render "rooms/sidebars/shared", room: membership.room, membership: membership %>
+      <% end %>
+    </nav>
+
+    <div class="p-4 border-t border-gray-700">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-2">Direct Messages</h2>
+      <div id="direct_rooms" class="space-y-1">
+        <% current_user.memberships.joins(:room).where(room: { type: "Rooms::Direct" }).each do |membership| %>
+          <%= render "rooms/sidebars/direct", room: membership.room %>
+        <% end %>
+      </div>
+      <%= link_to new_rooms_direct_path, class: "mt-2 block text-xs text-gray-400 hover:text-white" do %>
+        + New direct message
+      <% end %>
+    </div>
+
+    <div class="p-4 border-t border-gray-700 space-y-1">
+      <%= link_to new_rooms_open_path, class: "block text-xs text-gray-400 hover:text-white" do %>
+        + New open room
+      <% end %>
+      <%= link_to new_rooms_closed_path, class: "block text-xs text-gray-400 hover:text-white" do %>
+        + New closed room
+      <% end %>
+    </div>
+  </aside>
+
+  <%# Main chat area %>
+  <div class="flex flex-col flex-1 overflow-hidden">
+    <%# Room header %>
+    <header class="bg-white border-b px-6 py-3 flex items-center justify-between shrink-0">
+      <h1 class="font-semibold text-gray-900">
+        <%= @room.direct? ? "DM: #{@room.users.where.not(id: current_user.id).map { |u| u.profile&.name || u.email }.join(", ")}" : @room.name %>
+      </h1>
+      <div class="flex items-center gap-3">
+        <%= link_to room_involvement_path(@room), class: "text-sm text-gray-500 hover:text-gray-900" do %>
+          Notifications
+        <% end %>
+        <% if current_user.admin? %>
+          <%= button_to room_path(@room), method: :delete,
+                class: "text-sm text-red-500 hover:text-red-700",
+                data: { turbo_confirm: "Delete this room?" } do %>
+            Delete
+          <% end %>
+        <% end %>
+      </div>
+    </header>
+
+    <%# Messages %>
+    <div class="flex-1 overflow-y-auto p-6 space-y-4"
+         id="<%= dom_id(@room, :messages) %>"
+         data-controller="maintain-scroll">
+      <%= turbo_stream_from @room, :messages %>
+      <%= turbo_stream_from "unread_rooms" %>
+      <%= turbo_stream_from "user_#{current_user.id}_reads" %>
+
+      <%= render partial: "messages/message", collection: @messages %>
+    </div>
+
+    <%# Composer %>
+    <div class="bg-white border-t p-4"
+         data-controller="typing-notifications"
+         data-typing-notifications-active-class="opacity-100">
+      <turbo-frame id="composer-frame">
+        <%= form_with url: room_messages_path(@room), class: "flex gap-3 items-end" do |f| %>
+          <div class="flex-1">
+            <%= f.rich_text_area :body,
+                  class: "block w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500",
+                  placeholder: "Write a message…",
+                  rows: 1,
+                  data: {
+                    action: "keydown.enter->typing-notifications#stop keyup->typing-notifications#start",
+                    typing_notifications_target: "input"
+                  } %>
+          </div>
+          <%= f.hidden_field :client_message_id, data: { client_message_id_target: "field" } %>
+          <%= f.file_field :attachment, class: "hidden", id: "message_attachment_#{@room.id}" %>
+          <label for="message_attachment_<%= @room.id %>"
+                 class="cursor-pointer px-3 py-2 text-gray-500 hover:text-gray-700 text-sm border border-gray-300 rounded-lg">
+            📎
+          </label>
+          <%= f.submit "Send",
+                class: "px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+        <% end %>
+      </turbo-frame>
+
+      <div class="text-xs text-gray-400 mt-1 opacity-0 transition-opacity"
+           data-typing-notifications-target="indicator">
+        <span data-typing-notifications-target="author"></span> is typing…
+      </div>
+    </div>
+  </div>
+</div>

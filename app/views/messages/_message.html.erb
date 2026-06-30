@@ -1,0 +1,45 @@
+<div id="<%= dom_id(message) %>" class="flex gap-3 group">
+  <%# Avatar %>
+  <div class="w-8 h-8 rounded-full bg-indigo-200 flex items-center justify-center text-indigo-700 font-semibold text-xs shrink-0">
+    <%= (message.creator.profile&.name || message.creator.email).first.upcase %>
+  </div>
+
+  <div class="flex-1 min-w-0">
+    <div class="flex items-baseline gap-2">
+      <span class="font-semibold text-sm text-gray-900">
+        <%= message.creator.profile&.name || message.creator.email %>
+      </span>
+      <time class="text-xs text-gray-400" datetime="<%= message.created_at.iso8601 %>">
+        <%= message.created_at.strftime("%H:%M") %>
+      </time>
+    </div>
+
+    <turbo-frame id="<%= dom_id(message, :edit) %>">
+      <div id="<%= dom_id(message, :presentation) %>">
+        <%= render "messages/presentation", message: message %>
+      </div>
+    </turbo-frame>
+
+    <%# Boosts / reactions %>
+    <div id="boosts_message_<%= message.client_message_id %>" class="flex flex-wrap gap-1 mt-1">
+      <%= render "messages/boosts/boosts", message: message %>
+    </div>
+
+    <%# Actions (visible on hover) %>
+    <div class="hidden group-hover:flex items-center gap-2 mt-1">
+      <%= link_to new_message_boost_path(message), class: "text-xs text-gray-400 hover:text-gray-700" do %>
+        + React
+      <% end %>
+      <% if current_user.admin? || message.creator == current_user %>
+        <%= link_to edit_room_message_path(message.room, message), class: "text-xs text-gray-400 hover:text-gray-700" do %>
+          Edit
+        <% end %>
+        <%= button_to room_message_path(message.room, message), method: :delete,
+              class: "text-xs text-red-400 hover:text-red-600",
+              data: { turbo_confirm: "Delete this message?" } do %>
+          Delete
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>
