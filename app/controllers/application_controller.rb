@@ -1,5 +1,4 @@
 class ApplicationController < ActionController::Base
-  include Onboarding
   include Authentication
   include Authorization
 

@@ -1,3 +1,21 @@
+# == Schema Information
+#
+# Table name: messages
+#
+#  id                :integer          not null, primary key
+#  room_id           :integer          not null
+#  creator_id        :integer          not null
+#  client_message_id :string
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#
+# Indexes
+#
+#  index_messages_on_client_message_id  (client_message_id) UNIQUE
+#  index_messages_on_creator_id         (creator_id)
+#  index_messages_on_room_id            (room_id)
+#
+
 class Message < ApplicationRecord
   include Attachment, Broadcasts, Mentionee, Pagination, Searchable
 

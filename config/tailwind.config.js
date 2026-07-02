@@ -14,8 +14,7 @@ module.exports = {
         simple: '0px 0px 25px 0px rgba(0, 0, 0, 0.50)'
       },
       fontFamily: {
-        sans: ['Roboto', ...defaultTheme.fontFamily.sans],
-        karla: ['Karla', ...defaultTheme.fontFamily.sans]
+        sans: ['Clash Grotesk', ...defaultTheme.fontFamily.sans]
       },
       maxWidth: {
         'screen-sm': '425px'
